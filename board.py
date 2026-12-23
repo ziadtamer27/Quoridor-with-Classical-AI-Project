@@ -1,5 +1,3 @@
-"""Draw the board and turn mouse positions into game actions."""
-
 import tkinter as tk
 from math import floor
 
@@ -26,7 +24,6 @@ class Board(tk.Canvas):
         return self.left + (col + .5) * self.step, self.top + (row + .5) * self.step
 
     def action(self, event):
-        # Pawn targets sit in cells. Wall centers snap to interior intersections.
         x = (event.x - self.left) / self.step
         y = (event.y - self.top) / self.step
         if self.tool == "M":

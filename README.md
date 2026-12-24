@@ -22,7 +22,9 @@ python main.py
 
 ## Game controls
 
-Every installation includes these four features. The [New game dialog](screenshots/setup.png) lets you choose the mode, board size and wall count before you start.
+Every installation includes these four features. The New game dialog lets you choose the mode, board size and wall count before you start.
+
+![New game dialog](screenshots/setup.png)
 
 | Control | What it does |
 | --- | --- |

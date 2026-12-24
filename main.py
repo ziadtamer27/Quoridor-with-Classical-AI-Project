@@ -1,4 +1,3 @@
-
 import tkinter as tk
 from concurrent.futures import ThreadPoolExecutor
 from tkinter import filedialog, messagebox, ttk
@@ -91,7 +90,7 @@ class App:
             return "You" if player == 0 else "Computer"
         return f"Player {player + 1}"
 
-    # Update the screen to match the current game state.
+    # update the screen to match the current game state
     def show(self, game):
         self.game = game
         self.busy = bool(self.level and game.turn == 1 and game.winner is None)
@@ -131,7 +130,7 @@ class App:
         self.save_button.config(state="disabled" if self.busy else "normal")
         self.select("M")
         if self.busy:
-            # Run the AI in the background so the window doesn't freeze.
+            # run  AI in the background so the window doesn't freeze
             job = self.worker.submit(ai.choose, game, self.level)
             self.root.after(250, self.finish_ai, game, job)
 
@@ -161,7 +160,7 @@ class App:
         self.hint.config(text=hint, fg=MUTED)
         self.board.show(self.game, tool, active)
 
-    # Check the player's move and show an error if it isn't valid.
+    # check the player's move and show an error if it isn't valid
     def click(self, action):
         if self.busy or self.game.winner is not None:
             return
@@ -195,7 +194,7 @@ class App:
             except (ValueError, OSError) as error:
                 messagebox.showerror("Load failed", str(error))
 
-    # Open a small window where the player can choose the game settings.
+    # open a small window where the player can choose the game settings
     def new_game(self):
         dialog = tk.Toplevel(self.root)
         dialog.title("New game")

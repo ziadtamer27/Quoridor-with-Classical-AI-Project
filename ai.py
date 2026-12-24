@@ -1,8 +1,11 @@
+"""Computer players for the two-player game. All decisions use Game.play."""
+
 import random
 from time import perf_counter
 
 
 def random_move(game):
+    # The first legal action in a shuffled list is uniform over legal actions.
     actions = game.pawn_moves()
     if game.remaining[game.turn]:
         for row in range(game.size - 1):
@@ -14,11 +17,12 @@ def random_move(game):
 
 def greedy_move(game):
     moves = game.pawn_moves()
-    random.shuffle(moves)  
+    random.shuffle(moves)  # Break shortest-path ties at random.
     return min(moves, key=lambda move: len(game.path(game.turn, move[1:])))
 
 
 def evaluate(game, player, wall_weight=12):
+    """A positive score favors the player who started the search."""
     other = 1 - player
     lead = len(game.path(other)) - len(game.path(player))
     extra_walls = game.remaining[player] - game.remaining[other]
@@ -26,6 +30,7 @@ def evaluate(game, player, wall_weight=12):
 
 
 def candidates(game):
+    """Try every pawn move and walls on the next two edges of one enemy route."""
     moves = game.pawn_moves()
     if game.remaining[game.turn]:
         path = game.path(1 - game.turn)
@@ -34,7 +39,7 @@ def candidates(game):
                 moves.extend([("H", min(r, y), c - 1), ("H", min(r, y), c)])
             else:
                 moves.extend([("V", r - 1, min(c, x)), ("V", r, min(c, x))])
-    for move in dict.fromkeys(moves):  
+    for move in dict.fromkeys(moves):  # Remove duplicates at bends.
         child = game.play(move)
         if child is not None:
             yield move, child
@@ -42,6 +47,7 @@ def candidates(game):
 
 def search(game, depth, pruning=True, deadline=None, wall_weight=12,
            shuffle_root=False):
+    """Return the best action, its minimax score, and the number of nodes visited."""
     player = game.turn
     nodes = 0
 
@@ -51,6 +57,7 @@ def search(game, depth, pruning=True, deadline=None, wall_weight=12,
             raise TimeoutError
         nodes += 1
         if state.winner is not None:
+            # Prefer an earlier win or, if forced to lose, a later loss.
             win = 10000 + left
             return None, win if state.winner == player else -win
         if left == 0:
@@ -61,10 +68,12 @@ def search(game, depth, pruning=True, deadline=None, wall_weight=12,
         choice = None
         children = candidates(state)
         if shuffle_root and left == depth:
+            # Avoid cycling between the same few squares when another move exists.
             children = list(children)
-            recent = state.history[-2:-13:-2]  
+            recent = state.history[-2:-13:-2]  # This player's last six actions.
             fresh = [pair for pair in children if recent.count(pair[0]) < 2]
             children = fresh or children
+            # Minimax keeps the first best move. Vary ties in actual matches.
             random.shuffle(children)
         for action, child in children:
             _, score = minimax(child, left - 1, alpha, beta)
@@ -83,9 +92,10 @@ def search(game, depth, pruning=True, deadline=None, wall_weight=12,
 
 
 def choose(game, level, seconds=2):
+    """Return an action, the last completed depth, and nodes in completed searches."""
     if level == "Easy":
         return random_move(game), 0, 0
-    if level == "Greedy":  
+    if level == "Greedy":  # Used as a baseline in experiments.py.
         return greedy_move(game), 0, 0
     if level == "Medium":
         action, _, nodes = search(game, 3, pruning=False, shuffle_root=True)
@@ -93,6 +103,7 @@ def choose(game, level, seconds=2):
     if level != "Hard":
         raise ValueError("Unknown difficulty")
 
+    # Reserve time for returning the move. Never use a half-finished iteration.
     deadline = perf_counter() + seconds * 0.90
     action = game.pawn_moves()[0]
     completed = nodes = 0
